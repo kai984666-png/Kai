@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.piaowutong.mapper.OrderMapper">
+
+    <!-- 订单结果映射 -->
+    <resultMap id="OrderResultMap" type="com.piaowutong.entity.Order">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="ticket_id" property="ticketId"/>
+        <result column="price" property="price"/>
+        <result column="seat" property="seat"/>
+        <result column="status" property="status"/>
+        <result column="purchase_date" property="purchaseDate"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 订单视图结果映射（包含票务信息） -->
+    <resultMap id="OrderVOResultMap" type="com.piaowutong.dto.OrderVO">
+        <id column="order_id" property="id"/>
+        <result column="ticket_id" property="ticketId"/>
+        <result column="title" property="title"/>
+        <result column="category" property="category"/>
+        <result column="date" property="date"/>
+        <result column="location" property="location"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="seat" property="seat"/>
+        <result column="status" property="status"/>
+        <result column="purchase_date" property="purchaseDate"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据ID查询订单 -->
+    <select id="findById" resultMap="OrderResultMap">
+        SELECT id, user_id, ticket_id, price, seat, status, purchase_date, create_time, update_time
+        FROM `order`
+        WHERE id = #{id}
+    </select>
+
+    <!-- 插入订单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `order` (user_id, ticket_id, price, seat, status, purchase_date)
+        VALUES (#{userId}, #{ticketId}, #{price}, #{seat}, #{status}, #{purchaseDate})
+    </insert>
+
+    <!-- 查询用户的所有订单（包含票务信息） -->
+    <select id="findByUserId" resultMap="OrderVOResultMap">
+        SELECT
+            o.id AS order_id,
+            t.id AS ticket_id,
+            t.title,
+            t.category,
+            t.date,
+            t.location,
+            o.price,
+            t.image,
+            o.seat,
+            o.status,
+            o.purchase_date,
+            o.create_time
+        FROM `order` o
+        INNER JOIN ticket t ON o.ticket_id = t.id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 根据订单ID查询订单详情（包含票务信息） -->
+    <select id="findOrderDetailById" resultMap="OrderVOResultMap">
+        SELECT
+            o.id AS order_id,
+            t.id AS ticket_id,
+            t.title,
+            t.category,
+            t.date,
+            t.location,
+            o.price,
+            t.image,
+            o.seat,
+            o.status,
+            o.purchase_date,
+            o.create_time
+        FROM `order` o
+        INNER JOIN ticket t ON o.ticket_id = t.id
+        WHERE o.id = #{id}
+    </select>
+
+</mapper>
+
+
+

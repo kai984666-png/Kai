@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.piaowutong.mapper.TicketMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.piaowutong.entity.Ticket">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="category" property="category"/>
+        <result column="date" property="date"/>
+        <result column="location" property="location"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="is_hot" property="isHot"/>
+        <result column="is_flash_sale" property="isFlashSale"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, title, category, date, location, price, image, description, is_hot, is_flash_sale, create_time, update_time
+    </sql>
+
+    <!-- 查询条件 -->
+    <sql id="Where_Clause">
+        <where>
+            <if test="category != null and category != '' and category != 'all'">
+                AND category = #{category}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                OR description LIKE CONCAT('%', #{keyword}, '%')
+                OR location LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="isHot != null">
+                AND is_hot = #{isHot}
+            </if>
+            <if test="isFlashSale != null">
+                AND is_flash_sale = #{isFlashSale}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ticket
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询票务列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ticket
+        <include refid="Where_Clause"/>
+        ORDER BY create_time DESC
+        <if test="offset != null and pageSize != null">
+            LIMIT #{pageSize} OFFSET #{offset}
+        </if>
+    </select>
+
+    <!-- 查询热门票务 -->
+    <select id="findHotTickets" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ticket
+        WHERE is_hot = 1
+        ORDER BY create_time DESC
+        LIMIT 10
+    </select>
+
+    <!-- 查询秒杀票务 -->
+    <select id="findFlashSaleTickets" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ticket
+        WHERE is_flash_sale = 1
+        ORDER BY create_time DESC
+        LIMIT 10
+    </select>
+
+    <!-- 统计票务数量 -->
+    <select id="count" resultType="int">
+        SELECT COUNT(1)
+        FROM ticket
+        <include refid="Where_Clause"/>
+    </select>
+
+</mapper>
+

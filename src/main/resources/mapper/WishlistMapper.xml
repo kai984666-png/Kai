@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.piaowutong.mapper.WishlistMapper">
+
+    <!-- 想看结果映射 -->
+    <resultMap id="WishlistResultMap" type="com.piaowutong.entity.Wishlist">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="ticket_id" property="ticketId"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 想看视图结果映射（包含票务信息） -->
+    <resultMap id="WishlistVOResultMap" type="com.piaowutong.dto.WishlistVO">
+        <id column="wishlist_id" property="id"/>
+        <result column="ticket_id" property="ticketId"/>
+        <result column="title" property="title"/>
+        <result column="category" property="category"/>
+        <result column="date" property="date"/>
+        <result column="location" property="location"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 根据用户ID和票务ID查询 -->
+    <select id="findByUserIdAndTicketId" resultMap="WishlistResultMap">
+        SELECT id, user_id, ticket_id, create_time
+        FROM wishlist
+        WHERE user_id = #{userId} AND ticket_id = #{ticketId}
+    </select>
+
+    <!-- 插入想看记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wishlist (user_id, ticket_id)
+        VALUES (#{userId}, #{ticketId})
+    </insert>
+
+    <!-- 删除想看记录 -->
+    <delete id="delete">
+        DELETE FROM wishlist
+        WHERE user_id = #{userId} AND ticket_id = #{ticketId}
+    </delete>
+
+    <!-- 查询用户的所有想看列表（包含票务信息） -->
+    <select id="findByUserId" resultMap="WishlistVOResultMap">
+        SELECT
+            w.id AS wishlist_id,
+            t.id AS ticket_id,
+            t.title,
+            t.category,
+            t.date,
+            t.location,
+            t.price,
+            t.image,
+            w.create_time
+        FROM wishlist w
+        INNER JOIN ticket t ON w.ticket_id = t.id
+        WHERE w.user_id = #{userId}
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 检查是否已收藏 -->
+    <select id="countByUserIdAndTicketId" resultType="int">
+        SELECT COUNT(1)
+        FROM wishlist
+        WHERE user_id = #{userId} AND ticket_id = #{ticketId}
+    </select>
+
+</mapper>
+
+
+

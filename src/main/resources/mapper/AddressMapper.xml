@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.piaowutong.mapper.AddressMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.piaowutong.entity.Address">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="detail" property="detail"/>
+        <result column="recipient_name" property="recipientName"/>
+        <result column="recipient_phone" property="recipientPhone"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="add_date" property="addDate"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, detail, recipient_name, recipient_phone, is_default, add_date, create_time, update_time
+    </sql>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM address
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询所有地址 -->
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM address
+        WHERE user_id = #{userId}
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <!-- 插入地址 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO address (user_id, detail, recipient_name, recipient_phone, is_default, add_date)
+        VALUES (#{userId}, #{detail}, #{recipientName}, #{recipientPhone}, #{isDefault}, #{addDate})
+    </insert>
+
+    <!-- 更新地址 -->
+    <update id="update">
+        UPDATE address
+        <set>
+            <if test="detail != null">detail = #{detail},</if>
+            <if test="recipientName != null">recipient_name = #{recipientName},</if>
+            <if test="recipientPhone != null">recipient_phone = #{recipientPhone},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除地址 -->
+    <delete id="deleteById">
+        DELETE FROM address
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 取消用户的所有默认地址 -->
+    <update id="cancelAllDefault">
+        UPDATE address
+        SET is_default = 0
+        WHERE user_id = #{userId} AND is_default = 1
+    </update>
+
+    <!-- 设置默认地址 -->
+    <update id="setDefault">
+        UPDATE address
+        SET is_default = 1
+        WHERE id = #{id}
+    </update>
+
+</mapper>
+
+
+
